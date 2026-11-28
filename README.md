@@ -12,6 +12,7 @@
   <img src="https://img.shields.io/badge/versi%C3%B3n-0.1.0--beta.1-cb2027" alt="Versión 0.1.0-beta.1">
   <img src="https://img.shields.io/badge/Android-31%2B-3DDC84?logo=android&logoColor=white" alt="Android 31 o posterior">
   <img src="https://img.shields.io/badge/licencia-propietaria-333333" alt="Software propietario">
+  <a href="https://github.com/Phyton06/Xpulse-Rutas/actions/workflows/android-ci.yml"><img src="https://github.com/Phyton06/Xpulse-Rutas/actions/workflows/android-ci.yml/badge.svg?branch=main" alt="Estado de Android CI"></a>
 </p>
 
 XPulse Rutas ayuda a planear una salida, seguir el recorrido y conservar una bitácora. La app está en **beta**: algunas funciones dependen de la cobertura, la versión de Android y el tablero conectado.
@@ -27,7 +28,7 @@ XPulse Rutas ayuda a planear una salida, seguir el recorrido y conservar una bit
 
 ## Descargar e instalar
 
-Las versiones beta se publican en [GitHub Releases](https://github.com/Phyton06/Xpulse-Rutas/releases). Descarga la APK adjunta a la versión que quieras probar y confirma la instalación en Android. El sistema puede pedir permiso para instalar aplicaciones desde esa fuente.
+La distribución beta se prepara en [GitHub Releases](https://github.com/Phyton06/Xpulse-Rutas/releases). Cuando haya una versión disponible, descarga su APK adjunta y confirma la instalación en Android. El sistema puede pedir permiso para instalar aplicaciones desde esa fuente. El proceso para preparar nuevas betas está en [Publicar una beta](docs/release.md).
 
 > La app no se distribuye por Google Play. Android muestra su propio diálogo de confirmación para instalar una APK externa; XPulse Rutas no instala actualizaciones en silencio.
 
