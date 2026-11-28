@@ -1,0 +1,32 @@
+# Local Android/Gradle configuration and generated output
+.gradle/
+.gradle-home/
+.gradle-tool/
+.android-home/
+**/build/
+local.properties
+.idea/
+
+# Local design, research, media and task-tracking material (kept on disk)
+/.atl/
+/.kotlin/
+/design/
+/logo-proposals/
+/odd/
+/video/
+/documentacion_app/
+
+# Hero product photo has no confirmed redistribution rights; keep it local only
+/app/src/main/res/drawable-nodpi/xpulse_200_4v.webp
+
+# Credentials and signing material — never commit these
+.env
+.env.*
+!.env.example
+**/keystore.properties
+**/*.jks
+**/*.keystore
+**/*.p12
+**/*.pfx
+**/*.pem
+**/*.key

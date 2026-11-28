@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="leaflet.css">
+<style>
+html,body,#map{height:100%;margin:0}
+#map{background:#262628}
+/* Filter raster tiles themselves; filtering the transformed pane is ignored by some WebViews. */
+.leaflet-tile{filter:grayscale(1) invert(1) brightness(1.35) contrast(.78)}
+.live-pointer svg{width:26px;height:30px;filter:drop-shadow(0 2px 2px #111)}
+.leaflet-control-container{display:none!important}
+.place-marker span{display:grid;place-items:center;width:28px;height:28px;box-sizing:border-box;border-radius:10px;background:#323135;color:#e6ddd6;box-shadow:0 2px 7px #1118;border:1px solid #cf928c}
+.place-marker svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.waypoint-marker{display:grid;place-items:center;width:34px;height:42px;background:transparent}
+.waypoint-marker span{display:grid;place-items:center;width:28px;height:28px;box-sizing:border-box;border:3px solid #fff;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);box-shadow:0 2px 8px #21242255;color:#fff;font:700 12px system-ui}
+.waypoint-marker span b{transform:rotate(45deg);font-weight:700}
+.waypoint-marker span{background:#e9e5e1;color:#232326;border:2px solid #494648;box-shadow:0 1px 4px #1119}
+.waypoint-pause span{background:#454449;color:white}
+</style>
+<div id="map" aria-label="Mapa y trazado del recorrido"></div>
+<script src="leaflet.js"></script>
+<script>
+const map = L.map('map', {zoomControl:false, attributionControl:false, doubleClickZoom:false}).fitWorld();
+const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,updateWhenIdle:true,keepBuffer:1});
+const casing = L.polyline([], {color:'#151517',weight:9,opacity:1,interactive:false}).addTo(map);
+const route = L.polyline([], {color:'#cf928c',weight:5,opacity:1}).addTo(map);
+const waypointMarkers = L.layerGroup().addTo(map);
+let pin = null;
+let position = null, pointer = null, follow = true;
+let reservedTop = 24, reservedBottom = 24, preserveRouteFollow = false;
+let activePlaceBounds = null, placesInFocus = false;
+const fitVisibleBounds = bounds => map.fitBounds(bounds, {
+  paddingTopLeft:[24,reservedTop], paddingBottomRight:[24,reservedBottom], maxZoom:16
+});
+window.setMapInsets = (top,bottom,refit=false) => {
+  const nextTop=Math.max(24,Number(top)||24), nextBottom=Math.max(24,Number(bottom)||24);
+  const changed=Math.abs(nextTop-reservedTop)>4 || Math.abs(nextBottom-reservedBottom)>4;
+  reservedTop=nextTop; reservedBottom=nextBottom;
+  if (changed && refit) {
+    if (placesInFocus && activePlaceBounds) fitVisibleBounds(activePlaceBounds);
+    else if (route.getLatLngs().length) fitVisibleBounds(route.getBounds());
+  }
+};
+window.setOnline = online => {
+  if (online && !map.hasLayer(tiles)) tiles.addTo(map);
+  if (!online && map.hasLayer(tiles)) map.removeLayer(tiles);
+};
+window.zoomMap = delta => map.setZoom(map.getZoom() + delta);
+window.showRoute = (points, waypoints=[], dirt=false, pauses=[], preserveFollow=false, historicalPlan=false) => {
+  activePlaceBounds = null; placesInFocus = false;
+  const keepFollowing = Boolean(preserveFollow && follow);
+  casing.setStyle({dashArray:historicalPlan?'8 4':null});casing.setLatLngs(points);
+  route.setStyle({color:dirt?'#d9ae7c':'#cf928c',dashArray:historicalPlan?'8 4':null});
+  route.setLatLngs(points); waypointMarkers.clearLayers();
+  preserveRouteFollow = Boolean(preserveFollow);
+  follow = points.length ? keepFollowing : true;
+  if (pin) { map.removeLayer(pin); pin = null; }
+  [...waypoints, ...pauses].forEach(point => {
+    const value = point.role === 'start' ? 'A' : point.role === 'finish' ? 'B' : point.role === 'pause' ? 'P' : point.number;
+    const icon = L.divIcon({className:`waypoint-marker waypoint-${point.role}`,html:`<span><b>${value}</b></span>`,iconSize:[34,42],iconAnchor:[17,38]});
+    L.marker([point.lat,point.lon],{icon,zIndexOffset:point.role==='finish'?900:point.role==='start'?800:500})
+      .addTo(waypointMarkers).bindTooltip(Object.assign(document.createElement('span'),{textContent:`${value} · ${point.label}`}));
+  });
+  if (!points.length) {
+    const markerPoints = [...waypoints, ...pauses];
+    if (markerPoints.length) fitVisibleBounds(L.latLngBounds(markerPoints.map(point => [point.lat, point.lon])));
+    return;
+  }
+  if (keepFollowing && position) map.setView(position.getLatLng(), map.getZoom(), {animate:false});
+  else if (!preserveFollow || !position) fitVisibleBounds(route.getBounds());
+};
+window.thumbnail = (points, recorded) => {
+  map.invalidateSize(); route.setLatLngs(points);
+  route.setStyle({color:recorded?'#fa8d83':'#e6ddd6',weight:4,dashArray:recorded?null:'6 5'});
+  fitVisibleBounds(route.getBounds());
+  [points[0],points[points.length-1]].forEach(p=>L.circleMarker(p,{radius:4,color:'#fff',weight:2,fillColor:'#9e3332',fillOpacity:1}).addTo(map));
+};
+window.setPin = (lat, lon) => {
+  if (pin) map.removeLayer(pin);
+  const icon = L.divIcon({className:'waypoint-marker waypoint-finish',html:'<span><b>?</b></span>',iconSize:[34,42],iconAnchor:[17,38]});
+  pin = L.marker([lat,lon],{icon,zIndexOffset:1200}).addTo(map).bindPopup('Punto seleccionado').openPopup();
+  map.panTo([lat,lon]);
+};
+let placeMarkers = L.layerGroup().addTo(map);
+window.showPlaces = places => {
+  if (historyReadOnly || guidanceActive) return;
+  placeMarkers.clearLayers();
+  activePlaceBounds = places.length ? L.latLngBounds(places.map(place => place.point)) : null;
+  placesInFocus = Boolean(activePlaceBounds);
+  const icons = {
+    'Gasolineras':'<path d="M5 21V4a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v17M4 21h13M7 6h7v5H7zM16 8l3 2v7a2 2 0 0 0 4 0v-6l-2-2"/>',
+    'Restaurantes':'<path d="M6 2v8M3 2v5a3 3 0 0 0 6 0V2M6 10v12M16 2v20M16 2c4 3 4 8 0 10"/>',
+    'Farmacias':'<path d="M12 3v18M3 12h18"/>',
+    'Cajeros':'<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 15h5"/>'
+  };
+  const classes = {'Gasolineras':'fuel','Restaurantes':'food','Farmacias':'pharmacy','Cajeros':'atm'};
+  places.forEach(place => {
+    const kind = classes[place.category] || 'fuel';
+    const svg = icons[place.category] || icons.Gasolineras;
+    const icon = L.divIcon({className:`place-marker place-${kind}`,html:`<span><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg></span>`,iconSize:[30,30],iconAnchor:[15,15]});
+    L.marker(place.point,{icon}).addTo(placeMarkers).bindTooltip(Object.assign(document.createElement('span'),{textContent:place.label})).on('click', () => {
+      if (!historyReadOnly && window.XPulseMap) {
+        window.XPulseMap.selectPlace(place.point[0], place.point[1], place.label);
+      }
+    });
+  });
+  if (activePlaceBounds) fitVisibleBounds(activePlaceBounds);
+};
+window.clearPin = () => { if (pin) map.removeLayer(pin); pin = null; };
+let historyReadOnly = false, guidanceActive = false;
+window.setHistoryReadOnly = enabled => {
+  historyReadOnly = Boolean(enabled);
+  if (historyReadOnly) {
+    window.clearPin(); placeMarkers.clearLayers(); activePlaceBounds=null; placesInFocus=false;
+    if (!guidanceActive && position) { map.removeLayer(position); position=null; }
+  }
+};
+map.on('dblclick', event => {
+  if (historyReadOnly) return;
+  window.setPin(event.latlng.lat, event.latlng.lng);
+  if (window.XPulseMap) window.XPulseMap.selectPoint(event.latlng.lat, event.latlng.lng);
+});
+window.showPosition = (lat, lon) => {
+  if (historyReadOnly && !guidanceActive) return;
+  const p = [lat,lon];
+  const firstFix = !position;
+  if (firstFix) position = L.circleMarker(p,{radius:9,color:'#fff',weight:3,fillColor:'#1976e8',fillOpacity:1}).addTo(map);
+  const prev = position.getLatLng();
+  position.setLatLng(p);
+  if (guidanceActive) {
+    if (!pointer) pointer=L.marker(p,{interactive:false,zIndexOffset:1400,icon:L.divIcon({className:'live-pointer',iconSize:[26,30],iconAnchor:[13,15],html:'<svg viewBox="0 0 26 30"><path fill="#f6f1ed" stroke="#292729" stroke-width="2" d="M13 2 24 27 13 21 2 27Z"/></svg>'})}).addTo(map);
+    pointer.setLatLng(p);
+    const svg=pointer.getElement()?.firstElementChild;
+    if(svg && (prev.lat!==lat || prev.lng!==lon)) svg.style.transform=`rotate(${Math.atan2((lon-prev.lng)*Math.cos(lat*Math.PI/180),lat-prev.lat)*180/Math.PI}deg)`;
+  }
+  if (follow) map.setView(p, firstFix ? 16 : map.getZoom(), {animate:false});
+};
+window.setGuidanceMode = active => {
+  guidanceActive = Boolean(active);
+  if(!guidanceActive && pointer){map.removeLayer(pointer);pointer=null;}
+  preserveRouteFollow = guidanceActive;
+};
+window.startFollowing = () => { follow=true; if(position) map.setView(position.getLatLng(),16); };
+new ResizeObserver(() => {
+  map.invalidateSize();
+  if (placesInFocus && activePlaceBounds) fitVisibleBounds(activePlaceBounds);
+  else if (!preserveRouteFollow && route.getLatLngs().length) fitVisibleBounds(route.getBounds());
+  else if (preserveRouteFollow && follow && position) map.setView(position.getLatLng(), map.getZoom(), {animate:false});
+}).observe(document.getElementById('map'));
+map.on('dragstart', () => { follow=false; placesInFocus=false; });
+</script>
+</html>
