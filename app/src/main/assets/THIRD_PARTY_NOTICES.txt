@@ -1,0 +1,9 @@
+XPulse Rutas — avisos de terceros
+
+Datos DENUE
+Fuente: INEGI, Directorio Estadístico Nacional de Unidades Económicas (DENUE), recorte local para búsquedas en Nayarit. El archivo fuente no documenta la fecha de extracción. La selección y presentación de la app no son oficiales ni están avaladas por INEGI. Términos de Libre Uso: https://www.inegi.org.mx/inegi/terminos.html
+
+Mapa
+Leaflet se distribuye con el aviso BSD incluido en leaflet-LICENSE.txt. Los datos y teselas visibles son de OpenStreetMap y están sujetos a sus avisos y políticas: https://www.openstreetmap.org/copyright y https://operations.osmfoundation.org/policies/tiles/.
+
+Los nombres, marcas y servicios de terceros pertenecen a sus titulares; su mención no implica afiliación, patrocinio ni aval.
