@@ -34,7 +34,7 @@ internal object RouteService {
 
     fun suggestions(query: String, near: Point): List<Place> {
         val expanded = query.replace(Regex("^ut\\s+", RegexOption.IGNORE_CASE), "Universidad Tecnológica ")
-        val encoded = URLEncoder.encode(expanded, StandardCharsets.UTF_8)
+        val encoded = URLEncoder.encode(expanded, StandardCharsets.UTF_8.name())
         val dy = 0.27
         val dx = dy / kotlin.math.cos(Math.toRadians(near.latitude)).coerceAtLeast(0.05)
         val bounds = "${near.longitude-dx},${near.latitude-dy},${near.longitude+dx},${near.latitude+dy}"
@@ -56,7 +56,7 @@ internal object RouteService {
             // cash access points so this category does not look empty in sparsely mapped areas.
             "[out:json][timeout:20];(nwr[amenity=atm](around:$radius,${near.latitude},${near.longitude});nwr[atm=yes](around:$radius,${near.latitude},${near.longitude});nwr[amenity=bank][atm!=no](around:$radius,${near.latitude},${near.longitude}););out center;"
         } else "[out:json][timeout:15];nwr[amenity=$amenity](around:$radius,${near.latitude},${near.longitude});out center;"
-        val encoded = URLEncoder.encode(q, StandardCharsets.UTF_8)
+        val encoded = URLEncoder.encode(q, StandardCharsets.UTF_8.name())
         val root = runCatching { getJson("https://overpass-api.de/api/interpreter?data=$encoded") }
             .recoverCatching { getJson("https://overpass.kumi.systems/api/interpreter?data=$encoded") }
             .getOrThrow()
@@ -192,7 +192,7 @@ internal object RouteService {
         connection.doOutput = true
         connection.setRequestProperty("User-Agent", "XPulse-Rutas/1.0 (personal navigation)")
         connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
-        val body = "data=" + URLEncoder.encode(query, StandardCharsets.UTF_8)
+        val body = "data=" + URLEncoder.encode(query, StandardCharsets.UTF_8.name())
         connection.outputStream.use { it.write(body.toByteArray(StandardCharsets.UTF_8)) }
         val ways = try {
             if (connection.responseCode != 200) throw IOException("Overpass HTTP ${connection.responseCode}")
