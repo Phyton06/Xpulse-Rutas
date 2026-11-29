@@ -3299,6 +3299,8 @@ class MainActivity : Activity() {
     override fun onStart() {
         super.onStart()
         started = true
+        BetaUpdateScheduler.scheduleIfNeeded(applicationContext)
+        BetaUpdateNotifications.showPending(applicationContext)
         if (!::home.isInitialized || leavingSession) return
         if (account.userId == null) { recreate(); return }
         registerMapNetworkCallback()

@@ -27,6 +27,8 @@ El repositorio genera pruebas en GitHub Actions para cada pull request hacia `ma
 
 El flujo falla antes de publicar si falta algún secreto o el tag no coincide con `versionName`. No crees tags de release hasta haber probado la clave y el proceso de actualización en un dispositivo. El instalador de Android conserva la decisión final de instalar y puede requerir que la persona habilite instalaciones desde esa fuente.
 
+El actualizador integrado consulta las releases beta cada cierto tiempo con una conexión validada (también puede usar datos móviles). Verifica el nombre de los assets, el SHA-256, el paquete, `versionName`, `versionCode`, `minSdk` y la continuidad exacta del certificado antes de ofrecer la instalación. La APK se guarda en el espacio privado de la app y la instalación solo se inicia tras tocar la notificación; hace falta permitir notificaciones y, cuando Android lo pida, instalaciones desde XPulse Rutas. Si las notificaciones están bloqueadas, la descarga verificada queda pendiente y puede volver a mostrarse cuando se habiliten.
+
 ## Seguridad y mantenimiento
 
 - La clave de firma nunca se guarda en Git, en los artefactos de CI ni en logs.

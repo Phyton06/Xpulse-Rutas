@@ -34,7 +34,9 @@ La distribución beta se prepara en [GitHub Releases](https://github.com/Phyton0
 
 ### Actualizaciones
 
-El actualizador integrado está en preparación. La meta es comprobar releases beta y descargar una APK compatible en segundo plano; la instalación seguirá pasando por el instalador de Android y requerirá la confirmación que solicite el sistema.
+El actualizador consulta las releases beta públicas en segundo plano y descarga una APK nueva solo si corresponde al paquete, supera la versión instalada, es compatible con Android y conserva el certificado de firma. También comprueba el SHA-256 publicado junto a la APK. La comprobación se agenda al abrir la app y se repite periódicamente cuando Android lo permite; usa cualquier conexión a Internet validada, incluidos datos móviles. La descarga queda en el almacenamiento privado de la app.
+
+Cuando termina, XPulse Rutas muestra una notificación para revisar la actualización. Si las notificaciones están desactivadas, el archivo puede quedar pendiente hasta que vuelvan a habilitarse. Al continuar, Android abre su instalador y conserva la confirmación final: XPulse Rutas **no instala actualizaciones en silencio**. Para ofrecer una beta firmada hace falta que el propietario configure una clave estable; todavía no se ha publicado una APK firmada.
 
 ## Requisitos y límites
 
