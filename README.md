@@ -8,8 +8,6 @@ Nació de mi gusto por viajar en moto y de las ganas de tener una herramienta pe
 
 Por ahora, la conexión con el tablero está disponible para la **Hero Xpulse 200 4V FI 2026**. Al conectar la moto, puedes recibir en el tablero las indicaciones del GPS. Para iniciar una ruta, es necesario tener el tablero conectado.
 
-La aplicación **no está limitada a Nayarit**: puedes planear rutas en otras zonas. La disponibilidad de lugares para buscar puede variar según la información del mapa en cada lugar.
-
 ## Lo que puedes hacer
 
 - Crear una cuenta y guardar rutas en tu biblioteca.
